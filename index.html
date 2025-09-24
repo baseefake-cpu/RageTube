@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+        <style>
+            body.light-mode {
+                background: #fff !important;
+                color: #111 !important;
+            }
+            body.light-mode #account-menu,
+            body.light-mode #settings-modal > div {
+                background: #f5f5f5 !important;
+                color: #111 !important;
+            }
+            body.light-mode button,
+            body.light-mode label[for="video-upload"],
+            body.light-mode .g_id_signin {
+                background: #ffe066 !important;
+                color: #111 !important;
+                border: none;
+            }
+            body.light-mode input,
+            body.light-mode textarea {
+                background: #fff !important;
+                color: #111 !important;
+                border: 1px solid #bbb !important;
+            }
+            body.light-mode #caption-display {
+                color: #bfa100 !important;
+            }
+        </style>
+    <meta charset="UTF-8">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body style="background-color: black;">
+    <div style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 1100; text-align: center; width: 400px;">
+        <input id="search-channel-input" type="text" placeholder="Search RageTube channel..." style="padding: 12px 20px; border-radius: 6px; border: none; font-size: 1.1em; width: 220px; margin-right: 8px;" onkeydown="if(event.key==='Enter'){searchChannel();}">
+        <button onclick="searchChannel()" style="background-color: yellow; color: black; border: none; padding: 12px 28px; border-radius: 6px; font-size: 1.1em; font-weight: bold; cursor: pointer;">Search</button>
+        <div id="search-result" style="margin-top: 10px; background: #181818; color: yellow; font-size: 1.1em; font-weight: bold; border-radius: 8px; padding: 10px 18px; z-index: 2001;"></div>
+    </div>
+    
+    <style>
+        /* Povolit označování textu na celé stránce */
+    </style>
+    <div style="position: absolute; top: 20px; left: 20px; z-index: 1000;">
+    <button onclick="window.location.href='website.html'" style="background-color: yellow; color: black; border: none; padding: 12px 28px; border-radius: 6px; font-size: 1.1em; font-weight: bold; cursor: pointer;">RageTube</button>
+    <!-- odstraněn šedý obdélník pod RageTube -->
+    </div>
+    <div style="position: absolute; top: 20px; right: 20px; z-index: 1000; display: flex; gap: 10px; align-items: flex-start;">
+        <div style="position: relative;">
+            <button id="account-btn" onclick="toggleAccountMenu()" style="background-color: yellow; color: black; border: none; padding: 12px 28px; border-radius: 6px; font-size: 1.1em; font-weight: bold; cursor: pointer;">Account</button>
+            <div id="account-menu" style="display: none; position: absolute; right: 0; top: 48px; background: #222; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2); min-width: 200px; z-index: 2000; padding: 12px;">
+                <button onclick="showSettings()" id="settings-btn" style="width: 100%; background: yellow; color: black; border: none; padding: 10px; border-radius: 5px; margin-bottom: 8px; font-size: 1em; cursor: pointer;">Settings</button>
+                <button id="account-channel-info" style="width: 100%; background: yellow; color: black; border: none; padding: 10px; border-radius: 5px; margin-bottom: 8px; font-size: 1em; cursor: pointer; display: block;" onclick="window.location.href='ucet.html'">Účet</button>
+                <button id="rage-account-btn" onclick="showCreateAccount()" style="width: 100%; background: yellow; color: black; border: none; padding: 10px; border-radius: 5px; margin-bottom: 8px; font-size: 1em; cursor: pointer;">RageTube Account</button>
+                <div id="g_id_onload"
+                     data-client_id="YOUR_GOOGLE_CLIENT_ID"
+                     data-context="signin"
+                     data-ux_mode="popup"
+                     data-callback="handleGoogleSignIn"
+                     data-auto_prompt="false">
+                </div>
+                <div class="g_id_signin"
+                     data-type="standard"
+                     data-shape="rectangular"
+                     data-theme="outline"
+                     data-text="sign_in_with"
+                     data-size="large"
+                     data-logo_alignment="left">
+                </div>
+            </div>
+        </div>
+        <label for="video-upload" style="background-color: yellow; color: black; border: none; padding: 12px 28px; border-radius: 6px; font-size: 1.1em; font-weight: bold; cursor: pointer; display: inline-block;">Upload Video</label>
+        <input type="file" id="video-upload" accept="video/*" style="display: none;" onchange="handleVideoUpload(event)">
+    </div>
+    <div id="video-container" style="display:none;"></div>
+        <div id="create-account-modal" style="display:none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.7); z-index: 3000; justify-content: center; align-items: center; display: flex;">
+            <div style="background: #222; color: #fff; padding: 32px 40px; border-radius: 12px; min-width: 320px; text-align: center; position: relative;">
+                <h2>Založit RageTube účet</h2>
+                <input id="channel-name-input" type="text" placeholder="Zadejte název kanálu" style="width: 80%; padding: 10px; border-radius: 6px; border: 1px solid #bbb; font-size: 1em;">
+                <br><br>
+                <button onclick="createAccount()" style="background: #4caf50; color: #fff; border: none; padding: 8px 24px; border-radius: 6px; font-size: 1em; cursor: pointer;">Založit účet</button>
+                <button onclick="closeCreateAccount()" style="background: #ff4444; color: #fff; border: none; padding: 8px 24px; border-radius: 6px; font-size: 1em; cursor: pointer; margin-left: 8px;">Zavřít</button>
+                <div id="create-account-message" style="margin-top: 16px; color: #ffe066; font-weight: bold;"></div>
+            </div>
+            </div>
+        <div id="settings-modal" style="display:none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.7); z-index: 3000; justify-content: center; align-items: center; display: flex;">
+                        <div style="background: #222; color: #fff; padding: 32px 40px; border-radius: 12px; min-width: 320px; text-align: center; position: relative;">
+                                <h2>Nastavení</h2>
+                                <label style="font-size: 1.1em; display: block; margin: 18px 0 18px 0;">
+                                    <input type="checkbox" id="light-mode-toggle" onchange="toggleLightMode()"> Světlý mód
+                                </label>
+                                <button onclick="closeSettings()" style="background: #ff4444; color: #fff; border: none; padding: 8px 24px; border-radius: 6px; font-size: 1em; cursor: pointer;">Zavřít</button>
+            </div>
+        </div>
+    <script>
+    function showCreateAccount() {
+        document.getElementById('create-account-modal').style.display = 'flex';
+        document.getElementById('channel-name-input').value = '';
+        document.getElementById('create-account-message').textContent = '';
+    }
+
+    function closeCreateAccount() {
+        document.getElementById('create-account-modal').style.display = 'none';
+    }
+
+    function createAccount() {
+        const name = document.getElementById('channel-name-input').value.trim();
+        const msg = document.getElementById('create-account-message');
+        if (!name) {
+            msg.textContent = 'Zadejte název kanálu!';
+            return;
+        }
+        // Zobrazit info o účtu a skrýt tlačítko pro založení účtu
+            // Povolit pouze jeden účet s daným jménem (ukázka, v reálné aplikaci by bylo na serveru)
+            let accountName = name; // Zde nastavte jméno účtu, které má být použito
+            const accountBtn = document.getElementById('account-channel-info');
+            accountBtn.textContent = `Účet: ${accountName}`;
+            accountBtn.style.display = 'block';
+            document.getElementById('rage-account-btn').style.display = 'none';
+            closeCreateAccount();
+    }
+        // Skrytí možnosti změny motivu po načtení stránky
+        // Uchovávat informaci o existenci účtu v localStorage
+        window.addEventListener('DOMContentLoaded', function() {
+            // Vždy skrýt modal nastavení při načtení stránky
+            var settingsModal = document.getElementById('settings-modal');
+            if (settingsModal) settingsModal.style.display = 'none';
+            const accountName = localStorage.getItem('rage_account_name');
+            const accountBtn = document.getElementById('account-channel-info');
+            const rageBtn = document.getElementById('rage-account-btn');
+            const settingsBtn = document.getElementById('settings-btn');
+            if (settingsBtn) settingsBtn.style.display = 'none';
+            // Pokud už účet existuje, skrýt tlačítko pro založení účtu
+            // Tlačítko Účet bude vždy viditelné v menu
+            accountBtn.style.display = 'block';
+            rageBtn.style.display = accountName ? 'none' : 'block';
+            if (!accountName) rageBtn.onclick = showCreateAccount;
+            document.getElementById('create-account-modal').style.display = 'none';
+        });
+
+        // Uložit účet do localStorage a zobrazit tlačítko účtu
+        function createAccount() {
+            const name = document.getElementById('channel-name-input').value.trim();
+            const msg = document.getElementById('create-account-message');
+            if (!name) {
+                msg.textContent = 'Zadejte název kanálu!';
+                return;
+            }
+            localStorage.setItem('rage_account_name', name);
+            const accountBtn = document.getElementById('account-channel-info');
+            accountBtn.textContent = `Účet: ${name}`;
+            accountBtn.style.display = 'block';
+            document.getElementById('rage-account-btn').style.display = 'none';
+            closeCreateAccount();
+        }
+    function showSettings() {
+        document.getElementById('settings-modal').style.display = 'flex';
+        // Nastavit checkbox podle aktuálního módu
+        document.getElementById('light-mode-toggle').checked = document.body.classList.contains('light-mode');
+    }
+
+    function closeSettings() {
+        document.getElementById('settings-modal').style.display = 'none';
+    }
+
+    function toggleLightMode() {
+        const isLight = document.getElementById('light-mode-toggle').checked;
+        if (isLight) {
+            document.body.classList.add('light-mode');
+            document.body.style.backgroundColor = '#fff';
+            document.body.style.color = '#111';
+        } else {
+            document.body.classList.remove('light-mode');
+            document.body.style.backgroundColor = 'black';
+            document.body.style.color = '#fff';
+        }
+    }
+    function toggleAccountMenu() {
+        const menu = document.getElementById('account-menu');
+        const settingsBtn = document.getElementById('settings-btn');
+        if (settingsBtn) settingsBtn.style.display = 'block';
+        menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+        document.addEventListener('click', function handler(e) {
+            if (!menu.contains(e.target) && e.target.id !== 'account-btn') {
+                menu.style.display = 'none';
+                if (settingsBtn) settingsBtn.style.display = 'none';
+                document.removeEventListener('click', handler);
+            }
+        });
+    }
+    function handleVideoUpload(event) {
+        const file = event.target.files[0];
+        if (file && file.type.startsWith('video/')) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const url = e.target.result;
+                // Uložit video do localStorage
+                let videos = JSON.parse(localStorage.getItem('rage_videos') || '[]');
+                videos.push({ url, caption: '' });
+                localStorage.setItem('rage_videos', JSON.stringify(videos));
+                setTimeout(renderUploadedVideos, 50); // zajistí překreslení po uploadu
+            };
+            reader.readAsDataURL(file);
+        } else {
+            alert('Vyberte prosím platný video soubor.');
+        }
+    }
+
+    // Zobrazení videí na hlavní stránce je zakázáno
+    function renderUploadedVideos() {
+        const container = document.getElementById('video-container');
+        if (container) container.innerHTML = '';
+    }
+    window.addEventListener('DOMContentLoaded', renderUploadedVideos);
+    // Po reloadu stránky vymaž výsledky vyhledávání a jméno účtu
+    window.addEventListener('DOMContentLoaded', function() {
+    // Vymazat pouze výsledky vyhledávání, ale nenechat přepisovat videa
+    const result = document.getElementById('search-result');
+    if (result) result.innerHTML = '';
+    });
+
+    function saveCaption() {
+        const captionInput = document.getElementById('caption-input');
+        const captionDisplay = document.getElementById('caption-display');
+        if (captionInput && captionDisplay) {
+            captionDisplay.textContent = captionInput.value;
+            captionDisplay.style.display = 'block';
+            captionInput.style.display = 'none';
+        }
+    }
+
+    function submitComment() {
+        const commentInput = document.getElementById('comment-input');
+        const commentDisplay = document.getElementById('comment-display');
+        if (commentInput && commentDisplay) {
+            commentDisplay.textContent = commentInput.value;
+            commentInput.value = '';
+        }
+    }
+
+    let likeCount = 0;
+    function likeVideo() {
+        likeCount++;
+        document.getElementById('like-count').textContent = likeCount;
+    }
+
+    function deleteVideo() {
+        // Smazat všechna videa z localStorage a aktualizovat zobrazení
+        localStorage.removeItem('rage_videos');
+        renderUploadedVideos();
+        document.getElementById('video-upload').value = '';
+        likeCount = 0;
+    }
+    </script>
+</body>
+</html>
